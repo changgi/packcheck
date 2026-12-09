@@ -8,7 +8,7 @@ OUT="${2:-$ROOT/reports/d17}"
 shift 2 2>/dev/null || true
 mkdir -p "$ROOT/reports" "$OUT"
 
-python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$ROOT" >"$ROOT/reports/server.log" 2>&1 &
+python3 "$ROOT/scripts/serve_threaded.py" "$PORT" "$ROOT" >"$ROOT/reports/server.log" 2>&1 &
 SERVER_PID=$!
 trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
 
