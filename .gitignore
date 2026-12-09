@@ -8,3 +8,6 @@ node_modules
 snapshots/
 .build/
 _t/
+
+_probe.mjs
+server.log
