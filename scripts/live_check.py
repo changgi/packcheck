@@ -74,7 +74,7 @@ def main() -> int:
         body = page2.inner_text("body")
         ratio = len(HANGUL.findall(body)) / max(1, len(re.findall(r"[A-Za-z\uac00-\ud7af]", body)))
         check("영문판 한글 0.01 미만", ratio < 0.01, f"{ratio:.4f}")
-        check("영문판 점수 51.6", abs(float(page2.inner_text("#score")) - 51.6) < 0.05, page2.inner_text("#score"))
+        check("영문판 점수 50.0", abs(float(page2.inner_text("#score")) - 50.0) < 0.05, page2.inner_text("#score"))
         check("영문판 콘솔 0", len(err2) == 0, "; ".join(err2[:2]))
 
         m = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)

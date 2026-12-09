@@ -148,7 +148,7 @@ def main() -> int:
         en_txt = en.inner_text("body")
         ratio = len(HANGUL.findall(en_txt)) / max(1, len(re.findall(r"[A-Za-z\uac00-\ud7af]", en_txt)))
         check("영문판 한글 5% 미만", ratio < 0.05, f"{ratio:.3f}")
-        check("영문 표본 점수", en.inner_text("#score") == "51.6", en.inner_text("#score"))
+        check("영문 표본 점수", en.inner_text("#score") == "50.0", en.inner_text("#score"))
         en.click("#sample-clean")
         en.wait_for_function("document.querySelector('#score').textContent.trim() === '100.0'", timeout=15000)
         check("영문 정리된 패키지 100.0", en.inner_text("#score") == "100.0", en.inner_text("#score"))

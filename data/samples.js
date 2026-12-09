@@ -81,9 +81,7 @@ const DEFECT_EN_MANIFEST = `{
     "assets/templates/prd-template.md",
     "scripts/check_mvp.py",
     "assets/deploy guide.pdf"
-  ],
-  "author": "Haneul Kim",
-  "created": "2026-08-31"
+  ]
 }`;
 
 const DEFECT_EN_TREE = `SKILL.md

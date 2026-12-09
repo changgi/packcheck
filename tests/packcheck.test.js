@@ -132,7 +132,7 @@ describe("정리된 표본", () => {
 describe("영문 결함 표본", () => {
   const r = run(SAMPLE_DEFECT_EN);
   it("같은 축에서 같은 수준으로 떨어진다", () => {
-    expect(r.score).toBeCloseTo(51.6, 1);
+    expect(r.score).toBeCloseTo(50, 1);
     expect(r.grade).toBe("F");
     const codes = r.findings.map((f) => f.code);
     expect(codes).toContain("missing");

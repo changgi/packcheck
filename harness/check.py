@@ -111,7 +111,7 @@ const got = {
 };
 const want = {
   score: 50, grade: 'F', groups: 15, items: 22, missing: 1, extra: 7, declared: 8, files: 14,
-  cleanScore: 100, cleanGrade: 'A+', cleanFindings: 0, enScore: 51.6, enGrade: 'F',
+  cleanScore: 100, cleanGrade: 'A+', cleanFindings: 0, enScore: 50, enGrade: 'F',
 };
 const same = Object.entries(want).every(([k, v]) => got[k] === v);
 console.log(JSON.stringify({ ok: same, got }));
