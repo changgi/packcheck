@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Packcheck">
+<rect width="64" height="64" rx="13" fill="#22304d"/>
+<rect x="12" y="16" width="16" height="4" rx="2" fill="#f6f3e9"/>
+<rect x="12" y="26" width="16" height="4" rx="2" fill="#f6f3e9"/>
+<rect x="12" y="36" width="16" height="4" rx="2" fill="#f6f3e9"/>
+<rect x="12" y="46" width="16" height="4" rx="2" fill="#f6f3e9"/>
+<rect x="36" y="16" width="16" height="4" rx="2" fill="#f6f3e9"/>
+<rect x="36" y="26" width="16" height="4" rx="2" fill="#f6f3e9"/>
+<rect x="36" y="36" width="16" height="4" rx="2" fill="#c45c3a"/>
+<rect x="36" y="46" width="16" height="4" rx="2" fill="#f6f3e9"/>
+</svg>

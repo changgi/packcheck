@@ -1,0 +1,17 @@
+{
+  "name": "packcheck",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "패키지 제출 전 점검 — manifest 에 적은 파일과 실제 파일 목록이 같은지, 비밀값·이름 위생·요건이 갖춰졌는지 확인한다 (정적 페이지, 전송 0)",
+  "license": "MIT",
+  "scripts": {
+    "test": "vitest run --pool=forks",
+    "test:watch": "vitest",
+    "e2e": "python3 scripts/e2e_check.py",
+    "check": "python3 harness/check.py"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.9"
+  }
+}
