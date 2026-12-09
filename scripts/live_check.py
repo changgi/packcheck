@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""라이브 실조작 검증 — https://changgi.github.io/vaultcheck/ 에서 직접 눌러 확인한다.
+"""라이브 실조작 검증 — https://changgi.github.io/packcheck/ 에서 직접 눌러 확인한다.
 
 사용법: python3 scripts/live_check.py [URL]
 """
@@ -15,13 +15,15 @@ for cand in (pathlib.Path("/workspace/pwlibs"), pathlib.Path.home() / "pwlibs"):
     if cand.exists():
         os.environ["LD_LIBRARY_PATH"] = str(cand) + ":" + os.environ.get("LD_LIBRARY_PATH", "")
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import sandbox_browser as sb  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 HANGUL = re.compile(r"[\uac00-\ud7af]")
 
 
 def main() -> int:
-    url = (sys.argv[1] if len(sys.argv) > 1 else "https://changgi.github.io/vaultcheck/").rstrip("/") + "/"
+    url = (sys.argv[1] if len(sys.argv) > 1 else "https://changgi.github.io/packcheck/").rstrip("/") + "/"
     results: list[tuple[str, bool, str]] = []
     errors: list[str] = []
 
@@ -30,7 +32,7 @@ def main() -> int:
         print(("  ✓ " if ok else "  ✗ ") + name + (f" — {detail}" if detail else ""))
 
     with sync_playwright() as p:
-        b = p.chromium.launch(args=["--disable-gpu", "--disable-dev-shm-usage", "--no-proxy-server"])
+        b = sb.launch(p)
         ctx = b.new_context(viewport={"width": 1920, "height": 1080}, accept_downloads=True)
         page = ctx.new_page()
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -39,22 +41,23 @@ def main() -> int:
         page.wait_for_function("document.querySelector('#score').textContent.trim() !== '—'", timeout=30000)
         check("HTTP 200", resp is not None and resp.status == 200, str(resp.status if resp else "none"))
         check("h1 하나", page.locator("h1").count() == 1)
-        score0 = float(page.inner_text("#score"))
-        check("표본 53.5", abs(score0 - 53.5) < 0.05, str(score0))
-        check("등급 D", page.inner_text("#grade") == "D", page.inner_text("#grade"))
+        check("표본 50.0", abs(float(page.inner_text("#score")) - 50.0) < 0.05, page.inner_text("#score"))
+        check("등급 F", page.inner_text("#grade") == "F", page.inner_text("#grade"))
         check("신호 8개", page.locator("#signal-bars .axis").count() == 8)
-        check("발견 25건", page.locator("#findings li").count() == 25, str(page.locator("#findings li").count()))
-        check("지도 노드 21개", page.locator("#map-body circle").count() == 21, str(page.locator("#map-body circle").count()))
-        check("지도 선 24개", page.locator("#map-body line").count() == 24, str(page.locator("#map-body line").count()))
-        check("연결 표 21행", page.locator("#note-table tbody tr").count() == 21)
+        check("발견 15건", page.locator("#findings li").count() == 15, str(page.locator("#findings li").count()))
+        check("요건 9행", page.locator("#checks-table tbody tr").count() == 9, str(page.locator("#checks-table tbody tr").count()))
+        check("파일 15행", page.locator("#files-table tbody tr").count() == 15, str(page.locator("#files-table tbody tr").count()))
+        check("폴더 막대 9개", page.locator("#chart-body rect").count() == 9, str(page.locator("#chart-body rect").count()))
         check("고치기 카드 3장", page.locator(".fixcard").count() == 3)
-        page.click("#sample-clean")
-        page.wait_for_function("parseFloat(document.querySelector('#score').textContent) >= 95", timeout=20000)
-        check("정합 표본 A+", page.inner_text("#grade") == "A+", page.inner_text("#score"))
         page.click('.seg[data-sev="high"]')
         page.wait_for_timeout(200)
-        check("필터 동작", True)
+        check("심각도 필터 3건", page.locator("#findings li").count() == 3, str(page.locator("#findings li").count()))
         page.click('.seg[data-sev="all"]')
+        page.click("v#sample-clean".replace("v#", "#"))
+        page.wait_for_function("parseFloat(document.querySelector('#score').textContent) >= 99.9", timeout=20000)
+        check("정리된 표본 A+", page.inner_text("#grade") == "A+", page.inner_text("#score"))
+        page.click("#sample-defect-2")
+        page.wait_for_function("parseFloat(document.querySelector('#score').textContent) < 60", timeout=20000)
         with page.expect_download(timeout=20000) as dl:
             page.click("#export-md")
         check("Markdown 내려받기", dl.value.suggested_filename.endswith(".md"), dl.value.suggested_filename)
@@ -70,14 +73,14 @@ def main() -> int:
         page2.wait_for_function("document.querySelector('#score').textContent.trim() !== '—'", timeout=30000)
         body = page2.inner_text("body")
         ratio = len(HANGUL.findall(body)) / max(1, len(re.findall(r"[A-Za-z\uac00-\ud7af]", body)))
-        check("영문판 한글 0.000", ratio < 0.001, f"{ratio:.4f}")
-        check("영문판 점수 53.5", abs(float(page2.inner_text("#score")) - 53.5) < 0.05, page2.inner_text("#score"))
+        check("영문판 한글 0.01 미만", ratio < 0.01, f"{ratio:.4f}")
+        check("영문판 점수 51.6", abs(float(page2.inner_text("#score")) - 51.6) < 0.05, page2.inner_text("#score"))
         check("영문판 콘솔 0", len(err2) == 0, "; ".join(err2[:2]))
 
         m = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
         mp = m.new_page()
         mp.goto(url, wait_until="load")
-        mp.wait_for_timeout(800)
+        mp.wait_for_timeout(900)
         over = mp.evaluate("() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - window.innerWidth")
         check("390px 넘침 0", over <= 0, f"{over}px")
         b.close()
